@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flora Medica - Sistem Antrian Poli</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #d9d9d9;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            color: #1a1a2e;
+        }
+        .navbar {
+            background: white !important;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            padding: 0.75rem 0;
+        }
+        .navbar-brand {
+            font-weight: 600;
+            font-size: 1.25rem;
+            color: #2d6a4f !important;
+        }
+        .brand-icon {
+            color: #2d6a4f;
+            margin-right: 6px;
+        }
+        .nav-link {
+            color: #4a5568 !important;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+        .nav-link:hover, .nav-link.active {
+            color: #2d6a4f !important;
+            background: #f0fdf4;
+            border-radius: 8px;
+        }
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 24px;
+            background: white;
+        }
+        .card-header {
+            background: white;
+            border-bottom: 1px solid #e9ecef;
+            padding: 1rem 1.25rem;
+            font-weight: 600;
+            font-size: 1rem;
+            border-radius: 16px 16px 0 0 !important;
+        }
+        .card-header i {
+            color: #2d6a4f;
+            margin-right: 8px;
+        }
+        .service-card {
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            background: white;
+            text-align: center;
+            padding: 0.75rem 0.5rem !important;
+        }
+        .service-card:hover {
+            border-color: #2d6a4f;
+            background: #f8fafc;
+            transform: translateY(-2px);
+        }
+        .service-card.selected {
+            border-color: #2d6a4f;
+            background: #f0fdf4;
+        }
+        .service-card i {
+            font-size: 1.5rem;
+            color: #2d6a4f;
+        }
+        .service-card h6 {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 6px;
+            margin-bottom: 4px;
+        }
+        .service-card .queue-count {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #2d6a4f;
+        }
+        /* MINIMALIS QUEUE STATUS - GABUNGAN */
+        .queue-status-mini {
+            background: #f8fafc;
+            border-radius: 14px;
+            padding: 0.75rem 1rem;
+        }
+        .queue-number-mini {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #2d6a4f;
+            line-height: 1;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+        .status-menunggu {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .status-dipanggil {
+            background: #e0f2fe;
+            color: #0369a1;
+        }
+        .status-selesai {
+            background: #dcfce7;
+            color: #166534;
+        }
+        .btn {
+            border-radius: 10px;
+            font-weight: 500;
+            padding: 0.5rem 1rem;
+            font-size: 0.8rem;
+        }
+        .btn-success {
+            background: #2d6a4f;
+            border: none;
+        }
+        .btn-success:hover {
+            background: #1b4d3a;
+        }
+        .btn-outline {
+            background: white;
+            border: 1px solid #e9ecef;
+            color: #1a1a2e;
+        }
+        .btn-outline:hover {
+            border-color: #2d6a4f;
+            background: #f0fdf4;
+        }
+        .form-control, .form-select {
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 0.6rem 0.75rem;
+            font-size: 0.875rem;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #2d6a4f;
+            box-shadow: 0 0 0 3px rgba(45,106,79,0.1);
+        }
+        label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #4a5568;
+            margin-bottom: 4px;
+        }
+        .doctor-card {
+            border: 1px solid #e9ecef;
+            border-radius: 12px;
+            padding: 0.875rem;
+            background: white;
+        }
+        .doctor-avatar {
+            width: 42px;
+            height: 42px;
+            background: #f0fdf4;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #2d6a4f;
+        }
+        .doctor-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        .doctor-specialty {
+            font-size: 0.7rem;
+            color: #6c757d;
+        }
+        .schedule-badge {
+            background: #f0fdf4;
+            color: #2d6a4f;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+        }
+        .riwayat-item {
+            border-left: 3px solid #2d6a4f;
+            padding: 0.875rem;
+            background: #fafafa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        .nav-tabs {
+            border-bottom: 1px solid #e9ecef;
+        }
+        .nav-tabs .nav-link {
+            border: none;
+            color: #6c757d;
+            font-weight: 500;
+            font-size: 0.8rem;
+        }
+        .nav-tabs .nav-link.active {
+            color: #2d6a4f;
+            background: transparent;
+            border-bottom: 2px solid #2d6a4f;
+        }
+        footer {
+            background: white;
+            border-top: 1px solid #e9ecef;
+            padding: 1.5rem 0;
+            margin-top: 2rem;
+            font-size: 0.75rem;
+            color: #6c757d;
+        }
+        .bg-soft {
+            background: #f0fdf4;
+        }
+        .text-accent {
+            color: #2d6a4f;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #6c757d;
+        }
+        .empty-state i {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            opacity: 0.5;
+        }
+        .random-badge {
+            background: #e8f5e9;
+            color: #2d6a4f;
+            font-size: 0.6rem;
+            padding: 2px 6px;
+            border-radius: 20px;
+            margin-left: 8px;
+        }
+        .info-bar {
+            background: white;
+            border-radius: 16px;
+            padding: 0.75rem 1.25rem;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+        <a class="navbar-brand" href="#">
+            <i class="fas fa-leaf brand-icon"></i> Flora Medica
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item"><a class="nav-link active" href="#dashboard">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link" href="#jadwalDokter">Jadwal</a></li>
+                <li class="nav-item"><a class="nav-link" href="#antrian">Antrian</a></li>
+                <li class="nav-item"><a class="nav-link" href="#riwayat">Riwayat</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<main class="container mt-4">
+    <!-- Info Bar Minimalis: Hanya Tanggal -->
+    <div class="info-bar d-flex justify-content-between align-items-center">
+    <div><i class="far fa-calendar-alt text-accent me-2"></i> <span id="tanggal">-</span></div>
+    <div><i class="far fa-clock text-accent me-1"></i> <span id="jamDisplay" class="fw-semibold">-</span></div>
+</div>
+
+    <!-- Dashboard Poli -->
+    <div id="dashboard">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-chart-simple"></i> Dashboard Poli Hari Ini</div>
+            <div class="card-body">
+                <div class="row g-2" id="dashboard-stats"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Jadwal Dokter -->
+    <div id="jadwalDokter">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-user-md"></i> Jadwal Praktik Dokter</div>
+            <div class="card-body">
+                <ul class="nav nav-tabs mb-3" id="doctorTab">
+                    <li class="nav-item"><button class="nav-link active" data-hari="senin">Senin</button></li>
+                    <li class="nav-item"><button class="nav-link" data-hari="selasa">Selasa</button></li>
+                    <li class="nav-item"><button class="nav-link" data-hari="rabu">Rabu</button></li>
+                    <li class="nav-item"><button class="nav-link" data-hari="kamis">Kamis</button></li>
+                    <li class="nav-item"><button class="nav-link" data-hari="jumat">Jumat</button></li>
+                    <li class="nav-item"><button class="nav-link" data-hari="sabtu">Sabtu</button></li>
+                </ul>
+                <div id="schedule-content" class="row g-2"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ambil Antrian -->
+    <div id="pilihPoli" class="card">
+        <div class="card-header"><i class="fas fa-ticket-alt"></i> Ambil Antrian</div>
+        <div class="card-body">
+            <div class="mb-3">
+                <label class="mb-2">Pilih Poli</label>
+                <div class="row g-2" id="poli-list"></div>
+            </div>
+            <div id="formPendaftaran" style="display: none;">
+                <hr>
+                <div class="row g-3">
+                    <div class="col-md-6"><label>NIK <span class="text-danger">*</span></label><input type="text" class="form-control" id="nik" placeholder="16 digit" maxlength="16"></div>
+                    <div class="col-md-6"><label>Nama Lengkap <span class="text-danger">*</span></label><input type="text" class="form-control" id="nama" placeholder="Nama lengkap"></div>
+                    <div class="col-md-6"><label>Email <span class="text-danger">*</span></label><input type="email" class="form-control" id="email" placeholder="Email aktif"></div>
+                    <div class="col-md-6"><label>No. Telepon</label><input type="text" class="form-control" id="telepon" placeholder="Nomor telepon"></div>
+                    <div class="col-12"><label>Alamat</label><textarea class="form-control" id="alamat" rows="2"></textarea></div>
+                </div>
+                <div class="mt-3"><button class="btn btn-success" id="ambilAntrianBtn"><i class="fas fa-check-circle me-1"></i> Ambil Antrian</button></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STATUS ANTRIAN MINIMALIS (GABUNGAN) -->
+    <div id="antrian" class="card">
+        <div class="card-header"><i class="fas fa-clock"></i> Status Antrian</div>
+        <div class="card-body">
+            <div id="queueEmptyState" class="text-center py-4 text-muted">
+                <i class="fas fa-info-circle mb-2"></i>
+                <p class="mb-0 small">Pilih poli dan ambil antrian</p>
+            </div>
+            
+            <div id="queueActiveState" style="display: none;">
+                <!-- Antrian Anda + Sedang Dilayani -->
+                <div class="row g-3 mb-3">
+                    <div class="col-6">
+                        <div class="queue-status-mini text-center">
+                            <div class="small text-muted mb-1">Antrian Anda</div>
+                            <div class="queue-number-mini" id="myQueueNumber">-</div>
+                            <div><span class="status-badge" id="queueStatus">Menunggu</span></div>
+                            <small class="text-muted" id="selectedPoliName"></small>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="queue-status-mini text-center">
+                            <div class="small text-muted mb-1">Sedang Dilayani</div>
+                            <div class="queue-number-mini" id="currentServingDisplay">-</div>
+                            <small class="text-muted" id="servingPoliName"></small>
+                        </div>
+                    </div>
+                </div>
+                <!-- Info Otomatis -->
+                <div class="alert alert-light border-start border-4 border-success" role="alert">
+                    <small class="text-muted"><i class="fas fa-info-circle me-2"></i><strong>Silahkan tunggu beberapa detik</strong></small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Riwayat Pemeriksaan -->
+    <div id="riwayat" class="card">
+        <div class="card-header">
+            <i class="fas fa-folder-open"></i> Riwayat Pemeriksaan
+        </div>
+        <div class="card-body">
+            <div class="row g-2 mb-3">
+                <div class="col-md-5">
+                    <input type="text" class="form-control" id="searchRiwayat" placeholder="Cari NIK atau Nama pasien...">
+                </div>
+                <div class="col-md-3">
+                    <select class="form-select" id="filterPoliRiwayat">
+                        <option value="all">Semua Poli</option>
+                        <option value="Poli Umum">Poli Umum</option>
+                        <option value="Poli Gigi">Poli Gigi</option>
+                        <option value="Poli Anak">Poli Anak</option>
+                        <option value="Poli Mata">Poli Mata</option>
+                        <option value="Poli Jantung">Poli Jantung</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button class="btn btn-outline w-100" id="btnCariRiwayat"><i class="fas fa-search me-1"></i> Cari Riwayat</button>
+                </div>
+            </div>
+            <div id="riwayatList" class="mt-2">
+                <div class="empty-state">
+                    <i class="fas fa-folder-open"></i>
+                    <p class="mb-0">Belum ada pencarian</p>
+                    <small class="text-muted">Masukkan NIK/Nama pasien, pilih poli, lalu klik Cari</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer><div class="container text-center"><p class="mb-0">© 2026 Flora Medica</p></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // ======================== DATA POLI ========================
+    const daftarPoli = [
+        { id: 1, nama: "Poli Umum", icon: "fa-user-md" },
+        { id: 2, nama: "Poli Gigi", icon: "fa-tooth" },
+        { id: 3, nama: "Poli Anak", icon: "fa-baby" },
+        { id: 4, nama: "Poli Mata", icon: "fa-eye" },
+        { id: 5, nama: "Poli Jantung", icon: "fa-heartbeat" }
+    ];
+
+    const dataDokter = [
+        { id: 1, nama: "dr. Ahmad Wijaya", spesialis: "Penyakit Dalam", poli: "Poli Umum", jadwal: { senin: "08:00-12:00", rabu: "13:00-16:00", jumat: "08:00-12:00" } },
+        { id: 2, nama: "drg. Siti Rahma", spesialis: "Konservasi Gigi", poli: "Poli Gigi", jadwal: { selasa: "08:00-12:00", kamis: "13:00-16:00", sabtu: "08:00-12:00" } },
+        { id: 3, nama: "dr. Budi Santoso", spesialis: "Anak", poli: "Poli Anak", jadwal: { senin: "13:00-16:00", rabu: "08:00-12:00", jumat: "13:00-16:00" } },
+        { id: 4, nama: "dr. Maya Sari", spesialis: "Mata", poli: "Poli Mata", jadwal: { selasa: "13:00-16:00", kamis: "08:00-12:00", sabtu: "13:00-16:00" } },
+        { id: 5, nama: "dr. Rudi Hartono", spesialis: "Jantung", poli: "Poli Jantung", jadwal: { senin: "08:00-12:00", rabu: "08:00-12:00", jumat: "08:00-12:00" } }
+    ];
+
+    // Data RANDOM per poli (3 opsi)
+    const randomRiwayat = {
+        "Poli Umum": [
+            { keluhan: "Demam tinggi 39°C, batuk, pilek selama 3 hari", diagnosa: "ISPA", obat: "Paracetamol 500mg, Decolsin, Vitamin C" },
+            { keluhan: "Sakit kepala berat sebelah kanan, mual", diagnosa: "Migrain", obat: "Sumatriptan, Istirahat total" },
+            { keluhan: "Diare cair 5x sehari, muntah, perut kram", diagnosa: "Gastroenteritis", obat: "Oralit, Zinc, Probiotik" }
+        ],
+        "Poli Gigi": [
+            { keluhan: "Sakit gigi bagian belakang saat mengunyah", diagnosa: "Karies Gigi", obat: "Amoxicillin, Asam Mefenamat" },
+            { keluhan: "Gusi bengkak dan berdarah saat sikat gigi", diagnosa: "Gingivitis", obat: "Obat kumur Chlorhexidine, Vitamin C" },
+            { keluhan: "Sakit gigi berdenyut, bau mulut", diagnosa: "Periodontitis", obat: "Antibiotik, Scaling" }
+        ],
+        "Poli Anak": [
+            { keluhan: "Demam tinggi 38.5°C, batuk, nafsu makan turun", diagnosa: "DBD Derajat I", obat: "Paracetamol sirup, Oralit" },
+            { keluhan: "Batuk rejan keras sampai muntah", diagnosa: "Pertusis", obat: "Antibiotik Azitromisin" },
+            { keluhan: "Ruam merah di pipi, demam, pilek", diagnosa: "Campak", obat: "Paracetamol, Vitamin A" }
+        ],
+        "Poli Mata": [
+            { keluhan: "Penglihatan kabur saat melihat jarak jauh", diagnosa: "Miopia", obat: "Kacamata minus, Vitamin Mata" },
+            { keluhan: "Mata merah, berair, gatal, keluar belek", diagnosa: "Konjungtivitis", obat: "Obat tetes mata antibiotik" },
+            { keluhan: "Penglihatan seperti berkabut, silau", diagnosa: "Katarak Awal", obat: "Vitamin mata, rujuk operasi" }
+        ],
+        "Poli Jantung": [
+            { keluhan: "Nyeri dada seperti ditekan, menjalar ke lengan", diagnosa: "Angina Pektoris", obat: "ISDN, Aspilet" },
+            { keluhan: "Sesak napas saat tidur, kaki bengkak", diagnosa: "Gagal Jantung", obat: "Furosemide, ACE inhibitor" },
+            { keluhan: "Jantung berdebar, pusing, kadang pingsan", diagnosa: "Aritmia", obat: "Beta blocker" }
+        ]
+    };
+
+    function getRandomRiwayat(poliNama) {
+        const opsi = randomRiwayat[poliNama];
+        if (!opsi) return { keluhan: "-", diagnosa: "-", obat: "-" };
+        return opsi[Math.floor(Math.random() * opsi.length)];
+    }
+
+    let queues = {1:[],2:[],3:[],4:[],5:[]};
+    let dataRiwayat = [];
+    let currentUserQueue = null;
+    let selectedPoliId = null;
+
+    function updateDashboard() {
+        let html = '';
+        daftarPoli.forEach(poli => {
+            let queueToday = queues[poli.id]?.length || 0;
+            let selesai = queues[poli.id]?.filter(q => q.status === 'selesai').length || 0;
+            html += `<div class="col-6 col-sm-4 col-md-2"><div class="service-card" data-poli-id="${poli.id}"><i class="fas ${poli.icon}"></i><h6>${poli.nama}</h6><div class="queue-count">${queueToday}</div><small>Selesai: ${selesai}</small></div></div>`;
+        });
+        $('#dashboard-stats').html(html);
+        $('.service-card').click(function() { pilihPoliById($(this).data('poli-id')); });
+    }
+
+    function renderPoliList() {
+        let html = '';
+        daftarPoli.forEach(poli => {
+            html += `<div class="col-6 col-sm-4 col-md-2"><div class="service-card" data-poli-id="${poli.id}"><i class="fas ${poli.icon} fa-lg"></i><h6 class="mt-1">${poli.nama}</h6></div></div>`;
+        });
+        $('#poli-list').html(html);
+        $('.service-card').click(function() { pilihPoliById($(this).data('poli-id')); });
+    }
+
+    function pilihPoliById(poliId) {
+        selectedPoliId = poliId;
+        const poli = daftarPoli.find(p => p.id == poliId);
+        Swal.fire({ icon: 'success', title: poli.nama, text: 'Silakan isi data diri', timer: 1500, showConfirmButton: false });
+        $('#formPendaftaran').slideDown();
+        $('.service-card').removeClass('selected');
+        $(`.service-card[data-poli-id="${poliId}"]`).addClass('selected');
+    }
+
+    $('#ambilAntrianBtn').click(function(e) {
+        e.preventDefault();
+        if (!selectedPoliId) return Swal.fire('Peringatan', 'Pilih poli dulu!', 'warning');
+        let nik = $('#nik').val().trim(), nama = $('#nama').val().trim(), email = $('#email').val().trim();
+        if (!nik || !nama || !email) return Swal.fire('Error', 'NIK, Nama, Email wajib diisi', 'error');
+        if (nik.length !== 16 || isNaN(nik)) return Swal.fire('Error', 'NIK 16 digit angka', 'error');
+        
+        let antrianList = queues[selectedPoliId];
+        let newNo = antrianList.length + 1;
+        let now = new Date();
+        antrianList.push({ noAntrian: newNo, status: 'menunggu', pasien: { nik, nama, email }, waktuAmbil: now, waktuStatusDimulai: now });
+        currentUserQueue = { poliId: selectedPoliId, noAntrian: newNo, status: 'menunggu', pasien: { nik, nama }, waktuAmbil: now };
+        updateQueueDisplay();
+        updateDashboard();
+        Swal.fire({ icon: 'success', title: 'Berhasil!', text: `Nomor antrian: ${newNo}\nDurasi tunggu: ~3-5 menit` });
+        $('#nik, #nama, #email, #telepon, #alamat').val('');
+        $('#formPendaftaran').slideUp();
+    });
+
+    function calculateWaitingTime(waktuStart) {
+        if (!waktuStart) return 0;
+        const now = new Date();
+        const diffMs = now - waktuStart;
+        const diffMins = Math.floor(diffMs / 60000);
+        const diffSecs = Math.floor((diffMs % 60000) / 1000);
+        return { menit: diffMins, detik: diffSecs };
+    }
+
+    function formatWaitingDisplay(waitTime) {
+        if (waitTime.menit === 0) return `${waitTime.detik} detik menunggu`;
+        return `${waitTime.menit}m ${waitTime.detik}s menunggu`;
+    }
+
+    function updateQueueDisplay() {
+        if (currentUserQueue) {
+            let poli = daftarPoli.find(p => p.id == currentUserQueue.poliId);
+            $('#myQueueNumber').text(currentUserQueue.noAntrian);
+            $('#selectedPoliName').text(poli.nama);
+            
+            let antrianObj = queues[currentUserQueue.poliId]?.find(a => a.noAntrian == currentUserQueue.noAntrian);
+            if (antrianObj) {
+                let statusClass, statusText, waitTime;
+                
+                if (antrianObj.status == 'menunggu') {
+                    statusClass = 'status-menunggu';
+                    statusText = 'Menunggu';
+                    waitTime = calculateWaitingTime(antrianObj.waktuAmbil);
+                } else if (antrianObj.status == 'sedang_dilayani') {
+                    statusClass = 'status-menunggu';
+                    statusText = 'Sedang Dilayani';
+                    waitTime = calculateWaitingTime(antrianObj.waktuStatusDimulai);
+                } else if (antrianObj.status == 'dipanggil') {
+                    statusClass = 'status-dipanggil';
+                    statusText = 'Sedang Diperiksa';
+                    waitTime = calculateWaitingTime(antrianObj.waktuStatusDimulai);
+                } else {
+                    statusClass = 'status-selesai';
+                    statusText = 'Selesai';
+                }
+                
+                $('#queueStatus').removeClass('status-menunggu status-dipanggil status-selesai').addClass(statusClass).text(statusText);
+                
+                if (antrianObj.status !== 'selesai') {
+                    $('#currentServingDisplay').parent().prev().find('.small').text(`${statusText} (${formatWaitingDisplay(waitTime)})`);
+                }
+            }
+            
+            let currentServing = queues[currentUserQueue.poliId]?.find(q => q.status === 'dipanggil');
+            $('#currentServingDisplay').text(currentServing ? currentServing.noAntrian : '-');
+            $('#servingPoliName').text(currentServing ? poli.nama : '');
+            
+            $('#queueEmptyState').hide();
+            $('#queueActiveState').show();
+        } else {
+            $('#queueEmptyState').show();
+            $('#queueActiveState').hide();
+        }
+    }
+
+    function tambahRiwayatRandom(poliId, noAntrian, pasienData) {
+        let poliNama = daftarPoli.find(p => p.id == poliId).nama;
+        let tglHariIni = new Date().toISOString().split('T')[0];
+        let sudahAda = dataRiwayat.some(r => r.nik === pasienData.nik && r.poli === poliNama && r.tgl === tglHariIni);
+        if (sudahAda) return;
+        
+        let randomData = getRandomRiwayat(poliNama);
+        let dokterTersedia = dataDokter.find(d => d.poli === poliNama);
+        
+        dataRiwayat.push({
+            nik: pasienData.nik, nama: pasienData.nama, poli: poliNama,
+            keluhan: randomData.keluhan, diagnosa: randomData.diagnosa, obat: randomData.obat,
+            dokter: dokterTersedia ? dokterTersedia.nama : "Dokter", tgl: tglHariIni
+        });
+        
+        Swal.fire({
+            icon: 'success', title: 'Riwayat Tersimpan!',
+            html: `<strong>${pasienData.nama}</strong> di ${poliNama}<br>
+                   <small><strong>Diagnosa:</strong> ${randomData.diagnosa}</small>`,
+            timer: 2500, showConfirmButton: false
+        });
+    }
+
+    // Automatic Queue Status Transition
+    function updateQueueStatuses() {
+        for (let poliId in queues) {
+            let antrianList = queues[poliId];
+            let now = new Date();
+            
+            antrianList.forEach(antrian => {
+                if (antrian.status === 'menunggu') {
+                    let timeWaiting = calculateWaitingTime(antrian.waktuAmbil).detik;
+                    // Setelah 2-3 menit, otomatis ke sedang dilayani
+                    if (timeWaiting >= 15 && !antrianList.find(a => a.status === 'sedang_dilayani' || a.status === 'dipanggil')) {
+                        antrian.status = 'sedang_dilayani';
+                        antrian.waktuStatusDimulai = now;
+                        if (antrian.noAntrian === currentUserQueue?.noAntrian && antrian.poliId === currentUserQueue?.poliId) {
+                            Swal.fire({ icon: 'info', title: 'Info', text: 'Antrian Anda sedang dilayani, mohon menunggu...', timer: 2000, showConfirmButton: false });
+                        }
+                    }
+                } else if (antrian.status === 'sedang_dilayani') {
+                    let timeLayani = calculateWaitingTime(antrian.waktuStatusDimulai).detik;
+                    // Setelah 2 menit dilayani, otomatis ke sedang diperiksa
+                    if (timeLayani >= 15) {
+                        antrian.status = 'dipanggil';
+                        antrian.waktuStatusDimulai = now;
+                        if (antrian.noAntrian === currentUserQueue?.noAntrian && antrian.poliId === currentUserQueue?.poliId) {
+                            Swal.fire({ icon: 'info', title: 'Sedang Diperiksa', text: 'Antrian Anda sedang diperiksa dokter...', timer: 2000, showConfirmButton: false });
+                        }
+                    }
+                } else if (antrian.status === 'dipanggil') {
+                    let timePeriksa = calculateWaitingTime(antrian.waktuStatusDimulai).detik;
+                    // Setelah 3 menit diperiksa, otomatis selesai
+                    if (timePeriksa >= 20) {
+                        antrian.status = 'selesai';
+                        antrian.waktuSelesai = now;
+                        if (antrian.pasien) tambahRiwayatRandom(parseInt(poliId), antrian.noAntrian, antrian.pasien);
+                        if (antrian.noAntrian === currentUserQueue?.noAntrian && antrian.poliId === currentUserQueue?.poliId) {
+                            Swal.fire({ icon: 'success', title: 'Pemeriksaan Selesai', text: 'Terima kasih telah berkunjung ke Flora Medica', timer: 3000, showConfirmButton: false });
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    // Auto-run status update setiap 1 detik
+    setInterval(updateQueueStatuses, 1000);
+    setInterval(updateQueueDisplay, 1000);
+    setInterval(updateDashboard, 1000);
+
+    $('#prevQueueBtn').click(function() {
+        Swal.fire('Info', 'Antrian berjalan otomatis, tidak bisa diubah manual', 'info');
+    });
+
+    $('#nextQueueBtn').click(function() {
+        Swal.fire('Info', 'Antrian berjalan otomatis, tidak bisa diubah manual', 'info');
+    });
+
+    function renderJadwal(hari) {
+        let filtered = dataDokter.filter(d => d.jadwal[hari]);
+        if (!filtered.length) { $('#schedule-content').html('<div class="col-12 text-muted text-center py-3">Tidak ada jadwal</div>'); return; }
+        let html = '';
+        filtered.forEach(d => {
+            html += `<div class="col-md-4 col-6"><div class="doctor-card"><div class="d-flex align-items-center gap-2"><div class="doctor-avatar"><i class="fas fa-user-md"></i></div><div><div class="doctor-name">${d.nama}</div><div class="doctor-specialty">${d.spesialis}</div></div></div><div class="mt-2"><span class="schedule-badge"><i class="far fa-clock me-1"></i>${d.jadwal[hari]}</span><span class="schedule-badge ms-1">${d.poli}</span></div></div></div>`;
+        });
+        $('#schedule-content').html(html);
+    }
+
+    function tampilkanRiwayat() {
+        let keyword = $('#searchRiwayat').val().trim().toLowerCase();
+        let filterPoli = $('#filterPoliRiwayat').val();
+        if (keyword === '') { $('#riwayatList').html(`<div class="empty-state"><i class="fas fa-search"></i><p>Masukkan NIK/Nama</p></div>`); return; }
+        
+        let filtered = dataRiwayat.filter(r => r.nik.includes(keyword) || r.nama.toLowerCase().includes(keyword));
+        if (filterPoli !== 'all') filtered = filtered.filter(r => r.poli === filterPoli);
+        
+        if (filtered.length === 0) { $('#riwayatList').html(`<div class="empty-state"><i class="fas fa-folder-open"></i><p>Tidak ditemukan</p></div>`); return; }
+        
+        filtered.sort((a,b) => new Date(b.tgl) - new Date(a.tgl));
+        let html = '';
+        filtered.forEach(r => {
+            html += `<div class="riwayat-item"><div class="d-flex justify-content-between"><div><strong>${r.nama}</strong> <span class="text-muted">(${r.nik})</span><span class="badge bg-soft text-accent ms-2">${r.poli}</span></div><small>${r.tgl}</small></div><div class="mt-2"><small><strong>Keluhan:</strong> ${r.keluhan}</small><br><small><strong>Diagnosa:</strong> ${r.diagnosa}</small><br><small><strong>Obat:</strong> ${r.obat}</small><br><small><strong>Dokter:</strong> ${r.dokter}</small></div></div>`;
+        });
+        $('#riwayatList').html(html);
+    }
+
+    $('#btnCariRiwayat').click(tampilkanRiwayat);
+    $('#searchRiwayat').keypress(e => { if(e.which == 13) tampilkanRiwayat(); });
+    $('#filterPoliRiwayat').change(tampilkanRiwayat);
+
+    function updateClock() {
+        let now = new Date();
+        $('#tanggal').text(now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }));
+    }
+    setInterval(updateClock, 1000); updateClock();
+
+    $('[data-hari]').click(function() {
+        $('[data-hari]').removeClass('active');
+        $(this).addClass('active');
+        renderJadwal($(this).data('hari'));
+    });
+
+    renderPoliList(); updateDashboard(); renderJadwal('senin');
+
+    function updateClock() {
+    let now = new Date();
+    let tanggal = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    let jam = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    
+    $('#tanggal').text(tanggal);
+    $('#jamDisplay').text(jam);
+}
+setInterval(updateClock, 1000);
+updateClock();
+</script>
+</body>
+</html>
